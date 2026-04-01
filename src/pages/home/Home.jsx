@@ -1,255 +1,216 @@
 import React, { useState } from 'react';
-import conversionService from '../../services/conversionService.js';
+import { useNavigate } from 'react-router-dom';
+import authService from '../../services/authService.js';
 
-const LENGTH_UNITS = [
-  { label: 'Metres',      value: 'METERS' },
-  { label: 'Centimetres', value: 'CENTIMETERS' },
-  { label: 'Feet',        value: 'FEET' },
-  { label: 'Inches',      value: 'INCHES' },
-  { label: 'Yards',       value: 'YARDS' },
-];
-const TEMP_UNITS = [
-  { label: 'Celsius',    value: 'CELSIUS' },
-  { label: 'Fahrenheit', value: 'FAHRENHEIT' },
-  { label: 'Kelvin',     value: 'KELVIN' },
-];
-const VOL_UNITS = [
-  { label: 'Litres',      value: 'LITRE' },
-  { label: 'Millilitres', value: 'MILLILITRE' },
-  { label: 'Gallons',     value: 'GALLON' },
-];
-
-function getUnits(type) {
-  if (type === 'TEMPERATURE') return TEMP_UNITS;
-  if (type === 'VOLUME') return VOL_UNITS;
-  return LENGTH_UNITS;
-}
-
-// ─── Icons matching the screenshots ───────────────────────────────────────
-const RulerIcon = ({ active }) => (
-  <svg width="40" height="64" viewBox="0 0 40 64" fill="none">
-    <rect x="14" y="1" width="12" height="62" rx="3"
-      fill={active ? '#e8faf4' : '#f2f2f2'}
-      stroke={active ? '#2ec4a9' : '#ccc'} strokeWidth="2"/>
-    <line x1="14" y1="12" x2="21" y2="12" stroke={active ? '#2ec4a9' : '#bbb'} strokeWidth="2"/>
-    <line x1="14" y1="21" x2="18" y2="21" stroke={active ? '#2ec4a9' : '#bbb'} strokeWidth="1.5"/>
-    <line x1="14" y1="30" x2="21" y2="30" stroke={active ? '#2ec4a9' : '#bbb'} strokeWidth="2"/>
-    <line x1="14" y1="39" x2="18" y2="39" stroke={active ? '#2ec4a9' : '#bbb'} strokeWidth="1.5"/>
-    <line x1="14" y1="48" x2="21" y2="48" stroke={active ? '#2ec4a9' : '#bbb'} strokeWidth="2"/>
-  </svg>
-);
-
-const ThermoIcon = ({ active }) => (
-  <svg width="30" height="64" viewBox="0 0 30 64" fill="none">
-    <rect x="11" y="2" width="8" height="38" rx="4"
-      fill={active ? '#fff0f0' : '#f2f2f2'}
-      stroke={active ? '#e03030' : '#ccc'} strokeWidth="2"/>
-    <circle cx="15" cy="50" r="10"
-      fill={active ? '#e03030' : '#ddd'}
-      stroke={active ? '#e03030' : '#ccc'} strokeWidth="2"/>
-    <line x1="5"  y1="16" x2="11" y2="16" stroke={active ? '#e03030' : '#bbb'} strokeWidth="1.5"/>
-    <line x1="5"  y1="24" x2="11" y2="24" stroke={active ? '#e03030' : '#bbb'} strokeWidth="1.5"/>
-    <line x1="5"  y1="32" x2="11" y2="32" stroke={active ? '#e03030' : '#bbb'} strokeWidth="1.5"/>
-    {active && <line x1="15" y1="12" x2="15" y2="40" stroke="#e03030" strokeWidth="3"/>}
-  </svg>
-);
-
-const BeakerIcon = ({ active }) => (
-  <svg width="48" height="60" viewBox="0 0 48 60" fill="none">
-    <rect x="8" y="2" width="28" height="46" rx="3"
-      fill={active ? '#f0eaff' : '#f2f2f2'}
-      stroke={active ? '#8a4fff' : '#ccc'} strokeWidth="2"/>
-    <line x1="8"  y1="14" x2="20" y2="14" stroke={active ? '#8a4fff' : '#bbb'} strokeWidth="1.5"/>
-    <line x1="8"  y1="24" x2="17" y2="24" stroke={active ? '#8a4fff' : '#bbb'} strokeWidth="1.5"/>
-    <line x1="8"  y1="34" x2="20" y2="34" stroke={active ? '#8a4fff' : '#bbb'} strokeWidth="1.5"/>
-    <rect x="14" y="48" width="16" height="8" rx="2"
-      fill={active ? '#f0eaff' : '#f2f2f2'}
-      stroke={active ? '#8a4fff' : '#ccc'} strokeWidth="1.5"/>
-    {active && (
-      <rect x="10" y="28" width="24" height="18" rx="0"
-        fill="#a78bfa" opacity="0.25"/>
-    )}
-    <circle cx="36" cy="10" r="5" fill={active ? '#8a4fff' : '#ccc'} opacity="0.7"/>
-    <circle cx="36" cy="22" r="3" fill={active ? '#8a4fff' : '#ccc'} opacity="0.5"/>
-    <circle cx="36" cy="30" r="2" fill={active ? '#8a4fff' : '#ccc'} opacity="0.4"/>
-  </svg>
-);
-
-const TYPE_OPTIONS = [
+const CARDS = [
   {
-    key: 'LENGTH',
-    label: 'Length',
-    activeColor: '#2ec4a9',
-    activeBg: '#edfdf8',
-    activeBorder: '#2ec4a9',
-    Icon: RulerIcon,
+    key: 'conversion',
+    route: '/conversion',
+    title: 'Conversion',
+    subtitle: 'Instantly switch between any units.',
+    color: '#2ec4a9',
+    lightBg: '#edfdf8',
+    border: '#2ec4a9',
+    shadow: 'rgba(46,196,169,0.25)',
+    badge: 'Length · Temp · Volume',
+    icon: (active) => (
+      <svg width="62" height="62" viewBox="0 0 62 62" fill="none">
+        {/* Arrow left-right */}
+        <circle cx="31" cy="31" r="30" fill={active ? '#d0f5ee' : '#f0faf8'} stroke={active ? '#2ec4a9' : '#c8ede7'} strokeWidth="1.5"/>
+        {/* Ruler body */}
+        <rect x="14" y="20" width="34" height="14" rx="3"
+          fill={active ? '#2ec4a9' : '#a8ddd5'} />
+        {/* Ruler ticks */}
+        <line x1="20" y1="20" x2="20" y2="26" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
+        <line x1="25" y1="20" x2="25" y2="24" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
+        <line x1="30" y1="20" x2="30" y2="27" stroke="white" strokeWidth="1.8" strokeLinecap="round"/>
+        <line x1="35" y1="20" x2="35" y2="24" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
+        <line x1="40" y1="20" x2="40" y2="26" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
+        {/* Arrows below ruler */}
+        <path d="M18 40 L26 36 L26 38 L36 38 L36 36 L44 40 L36 44 L36 42 L26 42 L26 44 Z"
+          fill={active ? '#2ec4a9' : '#a8ddd5'} />
+      </svg>
+    ),
   },
   {
-    key: 'TEMPERATURE',
-    label: 'Temperature',
-    activeColor: '#e03030',
-    activeBg: '#fff5f5',
-    activeBorder: '#e03030',
-    Icon: ThermoIcon,
+    key: 'operations',
+    route: '/operations',
+    title: 'Operations',
+    subtitle: 'Calculate across quantity types.',
+    color: '#6366f1',
+    lightBg: '#eef2ff',
+    border: '#6366f1',
+    shadow: 'rgba(99,102,241,0.25)',
+    badge: '+ − × ÷',
+    icon: (active) => (
+      <svg width="62" height="62" viewBox="0 0 62 62" fill="none">
+        <circle cx="31" cy="31" r="30" fill={active ? '#dfe0fc' : '#f1f2fe'} stroke={active ? '#6366f1' : '#c7c8f7'} strokeWidth="1.5"/>
+        {/* Four quadrant symbols */}
+        {/* Plus top-left */}
+        <rect x="11" y="11" width="18" height="18" rx="4" fill={active ? '#6366f1' : '#a5a6ef'}/>
+        <line x1="20" y1="15" x2="20" y2="25" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+        <line x1="15" y1="20" x2="25" y2="20" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+        {/* Minus top-right */}
+        <rect x="33" y="11" width="18" height="18" rx="4" fill={active ? '#6366f1' : '#a5a6ef'}/>
+        <line x1="37" y1="20" x2="47" y2="20" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+        {/* Multiply bottom-left */}
+        <rect x="11" y="33" width="18" height="18" rx="4" fill={active ? '#6366f1' : '#a5a6ef'}/>
+        <line x1="15" y1="37" x2="25" y2="47" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+        <line x1="25" y1="37" x2="15" y2="47" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+        {/* Divide bottom-right */}
+        <rect x="33" y="33" width="18" height="18" rx="4" fill={active ? '#6366f1' : '#a5a6ef'}/>
+        <circle cx="42" cy="38" r="2" fill="white"/>
+        <line x1="37" y1="42" x2="47" y2="42" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+        <circle cx="42" cy="46" r="2" fill="white"/>
+      </svg>
+    ),
   },
   {
-    key: 'VOLUME',
-    label: 'Volume',
-    activeColor: '#8a4fff',
-    activeBg: '#f5efff',
-    activeBorder: '#8a4fff',
-    Icon: BeakerIcon,
+    key: 'history',
+    route: '/history',
+    title: 'History',
+    subtitle: 'Every action, saved & searchable.',
+    color: '#f59e0b',
+    lightBg: '#fffbeb',
+    border: '#f59e0b',
+    shadow: 'rgba(245,158,11,0.25)',
+    badge: 'All Records',
+    icon: (active) => (
+      <svg width="62" height="62" viewBox="0 0 62 62" fill="none">
+        <circle cx="31" cy="31" r="30" fill={active ? '#fde9b0' : '#fef9ea'} stroke={active ? '#f59e0b' : '#f8d97a'} strokeWidth="1.5"/>
+        {/* Clock face */}
+        <circle cx="31" cy="31" r="17" fill="white" stroke={active ? '#f59e0b' : '#f8d97a'} strokeWidth="2"/>
+        {/* Hour markers */}
+        <line x1="31" y1="16" x2="31" y2="19" stroke={active ? '#f59e0b' : '#f8d97a'} strokeWidth="2" strokeLinecap="round"/>
+        <line x1="31" y1="43" x2="31" y2="46" stroke={active ? '#f59e0b' : '#f8d97a'} strokeWidth="2" strokeLinecap="round"/>
+        <line x1="16" y1="31" x2="19" y2="31" stroke={active ? '#f59e0b' : '#f8d97a'} strokeWidth="2" strokeLinecap="round"/>
+        <line x1="43" y1="31" x2="46" y2="31" stroke={active ? '#f59e0b' : '#f8d97a'} strokeWidth="2" strokeLinecap="round"/>
+        {/* Clock hands */}
+        <line x1="31" y1="31" x2="31" y2="21" stroke={active ? '#f59e0b' : '#c8a84b'} strokeWidth="2.5" strokeLinecap="round"/>
+        <line x1="31" y1="31" x2="39" y2="36" stroke={active ? '#f59e0b' : '#c8a84b'} strokeWidth="2.5" strokeLinecap="round"/>
+        <circle cx="31" cy="31" r="2.5" fill={active ? '#f59e0b' : '#c8a84b'}/>
+        {/* History arc arrow */}
+        <path d="M14 31 A17 17 0 0 1 31 14" stroke={active ? '#f59e0b' : '#f8d97a'} strokeWidth="2" fill="none" strokeDasharray="4 3"/>
+        <polygon points="14,31 10,27 10,35" fill={active ? '#f59e0b' : '#f8d97a'}/>
+      </svg>
+    ),
   },
 ];
 
 export default function Home() {
-  const [selectedType, setSelectedType] = useState('LENGTH');
-  const [fromValue, setFromValue]   = useState(1);
-  const [fromUnit, setFromUnit]     = useState('METERS');
-  const [toUnit, setToUnit]         = useState('CENTIMETERS');
-  const [result, setResult]         = useState(100);
-  const [errorMsg, setErrorMsg]     = useState('');
-
-  const units = getUnits(selectedType);
-  const activeOpt = TYPE_OPTIONS.find(t => t.key === selectedType);
-
-  const doConvert = async (fv, fu, tu, type) => {
-    setErrorMsg('');
-    if (fu === tu) { setResult(Number(fv)); return; }
-    try {
-      const res = await conversionService.convert({
-        type,
-        thisQuantityDTO: { value: Number(fv), unit: fu },
-        thatQuantityDTO: { value: 0, unit: tu },
-      });
-      setResult(res.resultValue);
-    } catch {
-      setErrorMsg('Conversion failed. Please try again.');
-    }
-  };
-
-  const selectType = (type) => {
-    setSelectedType(type);
-    setResult(null);
-    setErrorMsg('');
-    const u = getUnits(type);
-    setFromUnit(u[0].value);
-    setToUnit(u[1]?.value || u[0].value);
-    setFromValue(1);
-  };
-
-  const handleFromValue = (v) => { setFromValue(v); doConvert(v, fromUnit, toUnit, selectedType); };
-  const handleFromUnit  = (v) => { setFromUnit(v);  doConvert(fromValue, v, toUnit, selectedType); };
-  const handleToUnit    = (v) => { setToUnit(v);    doConvert(fromValue, fromUnit, v, selectedType); };
+  const navigate = useNavigate();
+  const [hovered, setHovered] = useState(null);
+  const name = authService.getUserName();
 
   return (
     <div style={{ minHeight: '100vh', background: '#eef0f5' }}>
-      {/* Blue Banner */}
-      <div style={{ background: '#4f6ef7', padding: '28px 40px', textAlign: 'center' }}>
-        <h2 style={{ color: '#fff', fontSize: '22px', fontWeight: 400, letterSpacing: '0.01em' }}>
+      {/* Banner */}
+      <div style={{
+        background: 'linear-gradient(135deg, #4f6ef7 0%, #6366f1 100%)',
+        padding: '36px 40px 40px',
+        textAlign: 'center',
+      }}>
+        <h2 style={{ color: '#fff', fontSize: '26px', fontWeight: 400, margin: 0 }}>
           Welcome To Quantity Measurement
         </h2>
+        {name && (
+          <p style={{ color: 'rgba(255,255,255,0.8)', marginTop: '8px', fontSize: '15px', margin: '8px 0 0' }}>
+            Hello, <strong>{name}</strong>! What would you like to do today?
+          </p>
+        )}
       </div>
 
-      <div style={{ maxWidth: '780px', margin: '0 auto', padding: '40px 24px' }}>
-        {/* Type Label */}
-        <p style={S.chooseLabel}>CHOOSE TYPE</p>
-
-        {/* Type Cards */}
-        <div style={{ display: 'flex', gap: '18px', marginBottom: '40px' }}>
-          {TYPE_OPTIONS.map(({ key, label, activeColor, activeBg, activeBorder, Icon }) => {
-            const active = selectedType === key;
-            return (
-              <div
-                key={key}
-                onClick={() => selectType(key)}
-                style={{
-                  flex: 1, cursor: 'pointer', borderRadius: '14px',
-                  background: active ? activeBg : '#fff',
-                  border: `2px solid ${active ? activeBorder : '#e5e7eb'}`,
-                  padding: '28px 16px 20px',
-                  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px',
-                  transition: 'all 0.2s',
-                  boxShadow: active ? `0 2px 12px ${activeBorder}22` : '0 1px 3px rgba(0,0,0,0.06)',
-                }}
-              >
-                <Icon active={active} />
-                <span style={{
-                  fontSize: '15px', fontWeight: active ? 700 : 500,
-                  color: active ? activeColor : '#aaa',
-                }}>
-                  {label}
-                </span>
+      {/* Cards */}
+      <div style={{
+        maxWidth: '960px',
+        margin: '0 auto',
+        padding: '52px 24px',
+        display: 'grid',
+        gridTemplateColumns: 'repeat(3, 1fr)',
+        gap: '28px',
+      }}>
+        {CARDS.map(({ key, route, title, subtitle, color, lightBg, border, shadow, badge, icon }) => {
+          const isHovered = hovered === key;
+          return (
+            <div
+              key={key}
+              onClick={() => navigate(route)}
+              onMouseEnter={() => setHovered(key)}
+              onMouseLeave={() => setHovered(null)}
+              style={{
+                background: isHovered ? lightBg : '#fff',
+                border: `2px solid ${isHovered ? border : '#e5e7eb'}`,
+                borderRadius: '22px',
+                padding: '36px 24px 28px',
+                cursor: 'pointer',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '16px',
+                transition: 'all 0.25s ease',
+                boxShadow: isHovered ? `0 14px 40px ${shadow}` : '0 2px 8px rgba(0,0,0,0.06)',
+                transform: isHovered ? 'translateY(-8px) scale(1.02)' : 'translateY(0) scale(1)',
+                userSelect: 'none',
+              }}
+            >
+              {/* Icon */}
+              <div style={{ transition: 'transform 0.25s ease', transform: isHovered ? 'scale(1.1)' : 'scale(1)' }}>
+                {icon(isHovered)}
               </div>
-            );
-          })}
-        </div>
 
-        {/* FROM / TO row */}
-        <div style={{ display: 'flex', gap: '20px' }}>
-          {/* FROM */}
-          <div style={S.box}>
-            <span style={S.boxLabel}>FROM</span>
-            <input
-              type="number"
-              value={fromValue}
-              onChange={e => handleFromValue(e.target.value)}
-              style={S.bigInput}
-            />
-            <div style={S.divider} />
-            <select value={fromUnit} onChange={e => handleFromUnit(e.target.value)} style={S.select}>
-              {units.map(u => <option key={u.value} value={u.value}>{u.label}</option>)}
-            </select>
-          </div>
+              {/* Title */}
+              <h3 style={{
+                fontSize: '20px', fontWeight: 700, margin: 0,
+                color: isHovered ? color : '#1a1a2e',
+                transition: 'color 0.2s',
+                letterSpacing: '-0.01em',
+              }}>
+                {title}
+              </h3>
 
-          {/* TO */}
-          <div style={S.box}>
-            <span style={S.boxLabel}>TO</span>
-            <input
-              type="number"
-              value={result ?? ''}
-              readOnly
-              style={{ ...S.bigInput, color: '#333' }}
-            />
-            <div style={S.divider} />
-            <select value={toUnit} onChange={e => handleToUnit(e.target.value)} style={S.select}>
-              {units.map(u => <option key={u.value} value={u.value}>{u.label}</option>)}
-            </select>
-          </div>
-        </div>
+              {/* Subtitle */}
+              <p style={{
+                fontSize: '13px', color: '#888', textAlign: 'center',
+                lineHeight: '1.65', margin: 0,
+              }}>
+                {subtitle}
+              </p>
 
-        {errorMsg && <div style={S.error}>{errorMsg}</div>}
+              {/* Badge */}
+              <div style={{
+                background: isHovered ? lightBg : '#f3f4f6',
+                border: `1px solid ${isHovered ? border : '#e5e7eb'}`,
+                borderRadius: '20px',
+                padding: '5px 16px',
+                fontSize: '12px',
+                fontWeight: 600,
+                color: isHovered ? color : '#888',
+                letterSpacing: '0.04em',
+                transition: 'all 0.2s',
+              }}>
+                {badge}
+              </div>
+
+              {/* Go button */}
+              <div style={{
+                marginTop: '4px',
+                width: '42px', height: '42px', borderRadius: '50%',
+                background: isHovered ? color : '#f0f1f3',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                transition: 'all 0.25s ease',
+                boxShadow: isHovered ? `0 4px 14px ${shadow}` : 'none',
+                transform: isHovered ? 'scale(1.1)' : 'scale(1)',
+              }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12h14M13 6l6 6-6 6"
+                    stroke={isHovered ? '#fff' : '#bbb'}
+                    strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 }
-
-const S = {
-  chooseLabel: {
-    fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em',
-    color: '#666', marginBottom: '16px',
-  },
-  box: {
-    flex: 1, background: '#fff', borderRadius: '12px',
-    padding: '20px 22px 16px', boxShadow: '0 1px 4px rgba(0,0,0,0.07)',
-  },
-  boxLabel: {
-    display: 'block', fontSize: '11px', fontWeight: 700,
-    letterSpacing: '0.1em', color: '#999', marginBottom: '10px',
-  },
-  bigInput: {
-    border: 'none', outline: 'none', fontSize: '32px', fontWeight: 600,
-    color: '#111', width: '100%', background: 'transparent',
-    padding: '0', display: 'block',
-  },
-  divider: { height: '1px', background: '#eee', margin: '12px 0' },
-  select: {
-    border: 'none', outline: 'none', fontSize: '14px', color: '#888',
-    background: 'transparent', cursor: 'pointer', width: '100%',
-    appearance: 'auto',
-  },
-  error: {
-    marginTop: '16px', background: '#fef2f2', color: '#dc2626',
-    padding: '10px 16px', borderRadius: '8px', fontSize: '14px',
-  },
-};

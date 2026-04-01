@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import authService from './services/authService.js';
 import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
@@ -10,20 +10,43 @@ import Conversion from './pages/conversion/Conversion.jsx';
 import Operations from './pages/operations/Operations.jsx';
 import History from './pages/history/History.jsx';
 
-export default function App() {
+// Inner component so we can use useLocation inside BrowserRouter
+function AppLayout() {
+  const location = useLocation();
+  const [loggedIn, setLoggedIn] = useState(authService.isLoggedIn());
+
+  // Re-check auth state whenever the route changes
+  // (covers: login redirect, logout, refresh)
+  useEffect(() => {
+    setLoggedIn(authService.isLoggedIn());
+  }, [location.pathname]);
+
   return (
-    <BrowserRouter>
-      {authService.isLoggedIn() && <Navbar />}
+    <>
+      {loggedIn && <Navbar onLogout={() => setLoggedIn(false)} />}
       <Routes>
-        <Route path="/login"    element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        {/* Public routes */}
+        <Route path="/login"    element={<Login    onLogin={() => setLoggedIn(true)} />} />
+        <Route path="/register" element={<Register onLogin={() => setLoggedIn(true)} />} />
+
+        {/* Protected routes */}
         <Route path="/home"       element={<ProtectedRoute><Home /></ProtectedRoute>} />
         <Route path="/conversion" element={<ProtectedRoute><Conversion /></ProtectedRoute>} />
         <Route path="/operations" element={<ProtectedRoute><Operations /></ProtectedRoute>} />
         <Route path="/history"    element={<ProtectedRoute><History /></ProtectedRoute>} />
-        <Route path="/"  element={<Navigate to="/home" replace />} />
-        <Route path="*"  element={<Navigate to="/home" replace />} />
+
+        {/* Catch-all */}
+        <Route path="/" element={<Navigate to="/home" replace />} />
+        <Route path="*" element={<Navigate to="/home" replace />} />
       </Routes>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppLayout />
     </BrowserRouter>
   );
 }

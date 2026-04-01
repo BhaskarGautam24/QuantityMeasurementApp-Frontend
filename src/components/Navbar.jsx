@@ -2,11 +2,12 @@ import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import authService from '../services/authService.js';
 
-export default function Navbar() {
+export default function Navbar({ onLogout }) {
   const navigate = useNavigate();
 
   const handleLogout = () => {
     authService.logout();
+    onLogout && onLogout();
     navigate('/login');
   };
 
@@ -25,6 +26,7 @@ export default function Navbar() {
         </NavLink>
       </div>
       <div style={styles.navLinks}>
+        <NavLink to="/home"       style={({ isActive }) => linkStyle(isActive)}>Home</NavLink>
         <NavLink to="/conversion" style={({ isActive }) => linkStyle(isActive)}>Conversion</NavLink>
         <NavLink to="/operations" style={({ isActive }) => linkStyle(isActive)}>Operations</NavLink>
         <NavLink to="/history"    style={({ isActive }) => linkStyle(isActive)}>History</NavLink>
@@ -40,6 +42,7 @@ const styles = {
     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
     padding: '0 32px', height: '56px', background: '#fff',
     boxShadow: '0 1px 4px rgba(0,0,0,0.1)',
+    position: 'sticky', top: 0, zIndex: 100,
   },
   brand: { fontSize: '20px', fontWeight: 700, color: '#222', textDecoration: 'none' },
   navLinks: { display: 'flex', alignItems: 'center', gap: '28px' },

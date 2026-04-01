@@ -2,23 +2,21 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import authService from '../../services/authService.js';
 
-export default function Login() {
-  const [email, setEmail] = useState('');
+export default function Login({ onLogin }) {
+  const [email,    setEmail]    = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [error,    setError]    = useState('');
+  const [loading,  setLoading]  = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async () => {
     setError('');
-    if (!email || !password) {
-      setError('Please fill in all fields.');
-      return;
-    }
+    if (!email || !password) { setError('Please fill in all fields.'); return; }
     setLoading(true);
     try {
       const res = await authService.login({ email, password });
       authService.saveSession(res.token, res.name, res.email);
+      onLogin && onLogin();   // ← tells App to show Navbar immediately
       navigate('/home');
     } catch {
       setError('Invalid email or password.');
@@ -39,11 +37,8 @@ export default function Login() {
         <div style={styles.formGroup}>
           <label style={styles.label}>Email</label>
           <input
-            style={styles.input}
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
+            style={styles.input} type="email" placeholder="Enter your email"
+            value={email} onChange={e => setEmail(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleLogin()}
           />
         </div>
@@ -51,19 +46,15 @@ export default function Login() {
         <div style={styles.formGroup}>
           <label style={styles.label}>Password</label>
           <input
-            style={styles.input}
-            type="password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
+            style={styles.input} type="password" placeholder="Enter your password"
+            value={password} onChange={e => setPassword(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleLogin()}
           />
         </div>
 
         <button
           style={{ ...styles.btnPrimary, opacity: loading ? 0.7 : 1, cursor: loading ? 'not-allowed' : 'pointer' }}
-          onClick={handleLogin}
-          disabled={loading}
+          onClick={handleLogin} disabled={loading}
         >
           {loading ? 'Signing in...' : 'Sign In'}
         </button>
@@ -85,7 +76,7 @@ const styles = {
   subtitle: { color: '#888', fontSize: '14px', marginBottom: '24px' },
   formGroup: { marginBottom: '16px' },
   label: { display: 'block', fontSize: '14px', fontWeight: 500, marginBottom: '6px', color: '#444' },
-  input: { width: '100%', padding: '10px 14px', border: '1px solid #ddd', borderRadius: '8px', fontSize: '14px', outline: 'none' },
+  input: { width: '100%', padding: '10px 14px', border: '1px solid #ddd', borderRadius: '8px', fontSize: '14px', outline: 'none', boxSizing: 'border-box' },
   btnPrimary: { width: '100%', padding: '12px', background: '#4a6cf7', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' },
   switchLink: { textAlign: 'center', marginTop: '16px', fontSize: '14px', color: '#888' },
   switchLinkA: { color: '#4a6cf7', fontWeight: 500 },

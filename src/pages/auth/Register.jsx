@@ -2,24 +2,22 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import authService from '../../services/authService.js';
 
-export default function Register() {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+export default function Register({ onLogin }) {
+  const [name,     setName]     = useState('');
+  const [email,    setEmail]    = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [error,    setError]    = useState('');
+  const [loading,  setLoading]  = useState(false);
   const navigate = useNavigate();
 
   const handleRegister = async () => {
     setError('');
-    if (!name || !email || !password) {
-      setError('Please fill in all fields.');
-      return;
-    }
+    if (!name || !email || !password) { setError('Please fill in all fields.'); return; }
     setLoading(true);
     try {
       const res = await authService.register({ name, email, password });
       authService.saveSession(res.token, res.name, res.email);
+      onLogin && onLogin();   // ← tells App to show Navbar immediately
       navigate('/home');
     } catch (err) {
       setError(err.message || 'Registration failed. Try again.');
@@ -39,42 +37,24 @@ export default function Register() {
 
         <div style={styles.formGroup}>
           <label style={styles.label}>Name</label>
-          <input
-            style={styles.input}
-            type="text"
-            placeholder="Enter your name"
-            value={name}
-            onChange={e => setName(e.target.value)}
-          />
+          <input style={styles.input} type="text" placeholder="Enter your name"
+            value={name} onChange={e => setName(e.target.value)} />
         </div>
-
         <div style={styles.formGroup}>
           <label style={styles.label}>Email</label>
-          <input
-            style={styles.input}
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-          />
+          <input style={styles.input} type="email" placeholder="Enter your email"
+            value={email} onChange={e => setEmail(e.target.value)} />
         </div>
-
         <div style={styles.formGroup}>
           <label style={styles.label}>Password</label>
-          <input
-            style={styles.input}
-            type="password"
-            placeholder="Create a password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleRegister()}
-          />
+          <input style={styles.input} type="password" placeholder="Create a password"
+            value={password} onChange={e => setPassword(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && handleRegister()} />
         </div>
 
         <button
           style={{ ...styles.btnPrimary, opacity: loading ? 0.7 : 1, cursor: loading ? 'not-allowed' : 'pointer' }}
-          onClick={handleRegister}
-          disabled={loading}
+          onClick={handleRegister} disabled={loading}
         >
           {loading ? 'Creating account...' : 'Sign Up'}
         </button>
@@ -96,7 +76,7 @@ const styles = {
   subtitle: { color: '#888', fontSize: '14px', marginBottom: '24px' },
   formGroup: { marginBottom: '16px' },
   label: { display: 'block', fontSize: '14px', fontWeight: 500, marginBottom: '6px', color: '#444' },
-  input: { width: '100%', padding: '10px 14px', border: '1px solid #ddd', borderRadius: '8px', fontSize: '14px', outline: 'none' },
+  input: { width: '100%', padding: '10px 14px', border: '1px solid #ddd', borderRadius: '8px', fontSize: '14px', outline: 'none', boxSizing: 'border-box' },
   btnPrimary: { width: '100%', padding: '12px', background: '#4a6cf7', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '15px', fontWeight: 600, cursor: 'pointer', marginTop: '8px' },
   switchLink: { textAlign: 'center', marginTop: '16px', fontSize: '14px', color: '#888' },
   switchLinkA: { color: '#4a6cf7', fontWeight: 500 },

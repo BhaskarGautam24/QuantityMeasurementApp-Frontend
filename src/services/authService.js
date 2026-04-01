@@ -1,5 +1,5 @@
+//const BASE = 'https://quantitymeasurementdeploy.onrender.com/api/auth';
 const BASE = 'http://localhost:8080/api/auth';
-
 const authService = {
   async register(data) {
     const res = await fetch(`${BASE}/register`, {
